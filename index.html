@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>妙笔救场</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <main class="game-shell" aria-label="妙笔救场">
+        <header class="hud">
+          <div class="brand">
+            <strong>妙笔救场</strong>
+            <span id="comboText">连胜 0</span>
+          </div>
+          <div class="status-cluster" aria-label="进度">
+            <span id="levelBadge">第 1 / 14 关</span>
+            <span id="goalBadge">今日 0/9</span>
+            <span id="coinBadge" aria-label="金币">0</span>
+          </div>
+        </header>
+
+        <section class="stage" aria-label="关卡画面">
+          <img id="levelImage" src="" alt="" draggable="false" />
+          <canvas id="drawCanvas" aria-label="绘画层"></canvas>
+          <canvas id="fxCanvas" aria-hidden="true"></canvas>
+          <div id="targetPing" class="target-ping" aria-hidden="true"></div>
+          <div class="stage-top">
+            <div class="ink-meter" aria-label="墨水">
+              <span id="inkText">墨水 0%</span>
+              <i><b id="inkFill"></b></i>
+            </div>
+            <div id="starPreview" class="star-preview" aria-label="星级预览">☆☆☆</div>
+          </div>
+          <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="brief">
+          <div class="copy">
+            <div class="chapter-row">
+              <span id="chapterTag">暖心救场</span>
+              <span id="difficultyTag">轻松</span>
+            </div>
+            <h1 id="levelTitle">关卡标题</h1>
+            <p id="levelPrompt">关卡描述</p>
+          </div>
+          <div class="toolstrip" aria-label="工具栏">
+            <button id="bookBtn" class="icon-btn" type="button" title="关卡册" aria-label="关卡册">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z" />
+              </svg>
+            </button>
+            <button id="undoBtn" class="icon-btn" type="button" title="撤回" aria-label="撤回">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 7H4v5" />
+                <path d="M4 12a8 8 0 1 0 2.34-5.66L4 8.68" />
+              </svg>
+            </button>
+            <button id="hintBtn" class="icon-btn" type="button" title="提示" aria-label="提示">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 18h6" />
+                <path d="M10 22h4" />
+                <path d="M12 2a7 7 0 0 0-4 12.74V16h8v-1.26A7 7 0 0 0 12 2Z" />
+              </svg>
+            </button>
+            <button id="restartBtn" class="icon-btn" type="button" title="重来" aria-label="重来">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <path d="M21 3v7h-7" />
+              </svg>
+            </button>
+            <button id="shareBtn" class="icon-btn accent" type="button" title="分享" aria-label="分享">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12v8h16v-8" />
+                <path d="M12 16V4" />
+                <path d="m7 9 5-5 5 5" />
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <section id="resultPanel" class="result-panel" aria-live="polite">
+          <div>
+            <strong id="resultTitle">神来一笔</strong>
+            <p id="resultCopy">世界顺眼了。</p>
+            <span id="resultMeta">获得 25 金币</span>
+          </div>
+          <div class="result-action">
+            <div id="resultStars" class="result-stars" aria-label="本关星级">★★★</div>
+            <button id="nextBtn" class="next-btn" type="button">
+              <span>下一关</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m13 6 6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <div id="bookOverlay" class="book-overlay" role="dialog" aria-modal="true" aria-labelledby="bookTitle">
+        <div class="book-sheet">
+          <header>
+            <div>
+              <span>关卡册</span>
+              <strong id="bookTitle">今天再救几个场</strong>
+            </div>
+            <button id="bookCloseBtn" class="icon-btn" type="button" title="关闭" aria-label="关闭">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </header>
+          <div id="bookStats" class="book-stats">已完成 0 / 14</div>
+          <div id="bookGrid" class="book-grid" aria-label="关卡列表"></div>
+        </div>
+      </div>
+
+      <div id="adOverlay" class="ad-overlay" role="dialog" aria-modal="true" aria-labelledby="adTitle">
+        <div class="ad-box">
+          <span>激励视频</span>
+          <strong id="adTitle">灵感补给中</strong>
+          <p id="adCopy">看完可获得 60 金币。</p>
+          <button id="adCloseBtn" type="button">继续</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
